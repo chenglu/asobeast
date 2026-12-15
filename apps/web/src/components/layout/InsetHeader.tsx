@@ -6,6 +6,7 @@ import { CommandPalette } from "./CommandPalette";
 import { HealthBadge } from "./HealthBadge";
 import { PageActions } from "./PageActions";
 import { ThemeToggle } from "./ThemeToggle";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 
 export function InsetHeader() {
   return (
@@ -17,6 +18,7 @@ export function InsetHeader() {
         <PageActions />
         <CommandPalette />
         <HealthBadge />
+        <LanguageToggle />
         <ThemeToggle />
         <UserMenu />
       </div>

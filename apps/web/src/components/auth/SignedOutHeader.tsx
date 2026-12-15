@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { LanguageToggle } from "@/components/i18n/LanguageToggle";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { MAIN_CONTENT_ID } from "@/lib/main-content";
 
@@ -31,7 +32,10 @@ export function SignedOutPage({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
       <SignedOutHeader>
-        <ThemeToggle />
+        <div className="flex items-center gap-1">
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
       </SignedOutHeader>
       <main
         id={MAIN_CONTENT_ID}

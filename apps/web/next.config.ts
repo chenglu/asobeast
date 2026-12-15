@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { withSentryConfig } from "@sentry/nextjs/config";
-import { REQUEST_BODY_LIMIT_BYTES } from "@asobeast/shared";
+import { REQUEST_BODY_LIMIT_BYTES, WEB_CHINESE } from "@asobeast/shared";
 import { version } from "./package.json";
 import { RSC_VARY_HEADER } from "./src/lib/rsc-vary";
 
@@ -21,6 +21,10 @@ const SECURITY_HEADERS = [
 const RSC_VARIANT_SOURCE = "/((?!_next/static|_next/image).*)";
 
 const nextConfig: NextConfig = {
+  assetPrefix:
+    process.env.NEXT_PUBLIC_WEB_EDITION === WEB_CHINESE
+      ? "/zh-assets"
+      : undefined,
   output: "standalone",
   experimental: { proxyClientMaxBodySize: REQUEST_BODY_LIMIT_BYTES },
   env: { NEXT_PUBLIC_APP_VERSION: version },

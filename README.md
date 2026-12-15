@@ -1,3 +1,5 @@
+**[简体中文版部署指南](README.zh-CN.md)** · 基于上游 2.2.0，提供中英文切换。下面的上游快速安装命令仍会拉取英文镜像。
+
 <div align="center">
   <a href="https://asobeast.com/?utm_source=github&utm_medium=readme&utm_campaign=asobeast-readme"><img src="docs/images/readme/logo.png" alt="AsoBeast logo" width="112" /></a>
   <h1>AsoBeast</h1>

@@ -60,33 +60,37 @@ export default async function Page({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const queryClient = getQueryClient();
-  void queryClient.prefetchQuery(recentChangesOptions());
-  void queryClient.prefetchQuery(runStatusOptions);
-  void queryClient.prefetchQuery(actionSummaryOptions);
-  void queryClient.prefetchQuery(
-    actionsOptions({ status: ["OPEN"], limit: DASHBOARD_ACTION_LIMIT }),
-  );
-  void queryClient.prefetchQuery(portfolioInsightsOptions);
   const params = await searchParams;
-  const range = dashboardRangeParser.parseServerSide(params.range);
-  const metric = dashboardMetricParser.parseServerSide(params.metric);
-  void queryClient.prefetchQuery(portfolioHistoryOptions(range));
   const [portfolio, operator] = await Promise.all([
     queryClient.fetchQuery(portfolioOptions),
     viewerIsOperator(),
   ]);
-  if (operator) void queryClient.prefetchQuery(budgetOptions);
-  const scope = historyScope(
-    dashboardBreakdownParsers.by.parseServerSide(params.by),
-    dashboardBreakdownParsers.scope.parseServerSide(params.scope),
-    portfolio.apps,
-  );
-  if (metric === "actions") {
+  // Keep the children mounted in the tree for the first import, but only
+  // stream card data when FirstRunGate will actually show those cards.
+  if (portfolio.apps.length > 0) {
+    void queryClient.prefetchQuery(recentChangesOptions());
+    void queryClient.prefetchQuery(runStatusOptions);
+    void queryClient.prefetchQuery(actionSummaryOptions);
     void queryClient.prefetchQuery(
-      actionActivityOptions({ days: range, ...scope }),
+      actionsOptions({ status: ["OPEN"], limit: DASHBOARD_ACTION_LIMIT }),
     );
-  } else if (scopeId(scope) !== null) {
-    void queryClient.prefetchQuery(portfolioHistoryOptions(range, scope));
+    void queryClient.prefetchQuery(portfolioInsightsOptions);
+    const range = dashboardRangeParser.parseServerSide(params.range);
+    const metric = dashboardMetricParser.parseServerSide(params.metric);
+    void queryClient.prefetchQuery(portfolioHistoryOptions(range));
+    if (operator) void queryClient.prefetchQuery(budgetOptions);
+    const scope = historyScope(
+      dashboardBreakdownParsers.by.parseServerSide(params.by),
+      dashboardBreakdownParsers.scope.parseServerSide(params.scope),
+      portfolio.apps,
+    );
+    if (metric === "actions") {
+      void queryClient.prefetchQuery(
+        actionActivityOptions({ days: range, ...scope }),
+      );
+    } else if (scopeId(scope) !== null) {
+      void queryClient.prefetchQuery(portfolioHistoryOptions(range, scope));
+    }
   }
 
   const rendered = new Date();

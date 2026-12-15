@@ -15,12 +15,17 @@ COPY --from=pruner /repo/out/json/ .
 COPY --from=pruner /repo/out/pnpm-workspace.yaml ./pnpm-workspace.yaml
 RUN pnpm install --frozen-lockfile
 COPY --from=pruner /repo/out/full/ .
+ARG NEXT_PUBLIC_WEB_EDITION=en
+ARG NEXT_PUBLIC_BILINGUAL=false
+RUN if [ "$NEXT_PUBLIC_WEB_EDITION" = "zh-CN" ]; then node apps/web/scripts/localize.mjs; fi
+ENV NEXT_PUBLIC_WEB_EDITION=$NEXT_PUBLIC_WEB_EDITION
+ENV NEXT_PUBLIC_BILINGUAL=$NEXT_PUBLIC_BILINGUAL
 ARG SENTRY_ORG
 ARG SENTRY_PROJECT
 ARG CI
 RUN --mount=type=secret,id=sentry_auth_token \
     SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
-    pnpm turbo run build --filter=web
+    pnpm turbo run build --filter=web --env-mode=loose
 
 FROM base AS runner
 WORKDIR /repo

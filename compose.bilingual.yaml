@@ -1,0 +1,30 @@
+x-ui: &ui
+  restart: unless-stopped
+  mem_limit: 512m
+  networks: [frontend]
+  depends_on:
+    api:
+      condition: service_healthy
+  environment:
+    API_INTERNAL_URL: http://api:4000
+    HOSTNAME: 0.0.0.0
+    TRUST_PROXY: "1"
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+    interval: 30s
+    start_period: 60s
+    start_interval: 3s
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+services:
+  web-zh:
+    <<: *ui
+    image: asobeast-web-local:zh-cn
+    ports: ["127.0.0.1:13003:3000"]
+  web-en:
+    <<: *ui
+    image: asobeast-web-local:en
+    ports: ["127.0.0.1:13004:3000"]
