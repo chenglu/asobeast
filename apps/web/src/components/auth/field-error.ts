@@ -18,8 +18,9 @@ const FIELD_PREFIXES: ReadonlyArray<readonly [string, AuthField]> = [
 ];
 
 export function fieldOfAuthError(
-  envelope: Pick<ApiErrorEnvelope, "statusCode" | "message">,
+  envelope: Pick<ApiErrorEnvelope, "statusCode" | "message" | "authField">,
 ): AuthField {
+  if (envelope.authField) return envelope.authField;
   if (envelope.statusCode === 409) return "email";
   if (
     envelope.statusCode === 401 &&

@@ -1,4 +1,4 @@
-import { SOURCE_LOCALE, type Locale } from '@asobeast/shared';
+import { SOURCE_LOCALE, WEB_CHINESE, type Locale } from '@asobeast/shared';
 import {
   type CallHandler,
   type ExecutionContext,
@@ -6,7 +6,8 @@ import {
   type NestInterceptor,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { type Observable, tap } from 'rxjs';
+import { type Observable, tap, map } from 'rxjs';
+import { localizeReport, wantsChinese } from './response-copy';
 import type { AuthenticatedRequest } from '../auth/auth.types';
 import { requestLocale, varyByLocale } from './request-locale';
 
@@ -25,6 +26,18 @@ export class LocaleHeadersInterceptor implements NestInterceptor {
     const request = http.getRequest<Request & AuthenticatedRequest>();
     const response = http.getResponse<Response>();
     varyByLocale(request, response);
+    if (
+      request.credential === 'session' &&
+      wantsChinese(request) &&
+      /^\/(?:apps\/[^/]+\/)?(?:audit|actions|alerts)(?:\/|$)/.test(request.path)
+    ) {
+      return next.handle().pipe(
+        map((report) => {
+          nameLanguage(response, WEB_CHINESE);
+          return localizeReport(report);
+        }),
+      );
+    }
     const locale = requestLocale(request);
     if (locale === SOURCE_LOCALE) return next.handle();
     return next.handle().pipe(tap(() => nameLanguage(response, locale)));

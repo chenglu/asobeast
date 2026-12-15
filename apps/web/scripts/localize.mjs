@@ -9,14 +9,14 @@ const dictionary = extract
   : JSON.parse(readFileSync("translations/zh-CN.json", "utf8"));
 const used = new Map();
 const display =
-  /^(?:aria-label|aria-description|placeholder|label|title|description|detail|body|heading|hint|caption|empty|message|help|subtitle|header|tooltip|actionLabel|confirmLabel|cancelLabel|emptyLabel|summary|children|alt|text|srLabel|loadingLabel|fallback|note|errorMessage|eyebrow|prefix|suffix|singular|plural|noun|explanation|lead|copy|prompt|reason)$/;
+  /^(?:aria-label|aria-description|placeholder|reads|footer|subject|label|title|description|detail|body|heading|hint|caption|empty|message|help|subtitle|header|tooltip|actionLabel|confirmLabel|cancelLabel|emptyLabel|summary|children|alt|text|srLabel|loadingLabel|fallback|note|errorMessage|eyebrow|prefix|suffix|singular|plural|noun|explanation|lead|copy|prompt|reason)$/;
 const skip =
   /^(?:id|name|value|kind|key|icon|role|className|class|type|status|field|method|size|style|variant|href|url|target|data-.+|accessorKey|path|slug|color|width|height|order|format|code|country|locale|queryKey|sort|dataKey|align|rel|pattern|autoComplete|shortcut|testId|as|mode|event|side|position|fontFamily|timeZone|unit|fileName|download|direction|htmlFor)$/;
 let occurrences = 0;
 for (const file of readdirSync("src", { recursive: true }).sort()) {
   if (
     !/\.tsx?$/.test(file) ||
-    /\.test\.|\.spec\.|\.d\.ts$|(^|\/)(admin[^/]*|legal|privacy|terms|whats-new|api|i18n|tokens|fixtures|generated|testing|__tests__|billing|checkout|paywall)(\/|$)|\/(search-params|queries|csv|countries|language-names|localizations|plan-choice|paywall-faq|order-summary|brand|streaming-segment-guard|time-zones)\./.test(
+    /\.test\.|\.spec\.|\.d\.ts$|(^|\/)(legal|privacy|terms|whats-new|api|i18n|tokens|fixtures|generated|testing|__tests__)(\/|$)|\/(search-params|queries|csv|countries|language-names|localizations|brand|streaming-segment-guard|time-zones)\./.test(
       file,
     )
   )
@@ -24,7 +24,7 @@ for (const file of readdirSync("src", { recursive: true }).sort()) {
   const path = "src/" + file;
   if (
     file === "components/actions/action-trend-chart.ts" ||
-    file === "components/settings/alert-rules.ts"
+    file === "components/auth/field-error.ts"
   )
     continue;
   if (file === "lib/country-names.ts" || file.endsWith("/LanguageToggle.tsx"))
@@ -68,9 +68,33 @@ for (const file of readdirSync("src", { recursive: true }).sort()) {
       : n.text;
     const text = raw.trim().replace(/\s+/g, " ");
     if (
+      /^(?:Bearer |Header\s+Authorization:|Roboto,)|sans-serif|monospace/.test(
+        text,
+      )
+    )
+      return;
+    if (
+      file === "lib/mcp-snippets.ts" &&
+      !["location", "label", "description", "hint"].includes(key)
+    )
+      return;
+    if (
+      /^[a-z]+$/.test(text) &&
+      !jsx &&
+      !ts.isJsxAttribute(p) &&
+      !ts.isJsxExpression(p) &&
+      !["label", "caption", "hint", "plural", "singular", "noun"].includes(key)
+    )
+      return;
+    if (
+      /^(?:[a-z-]+\.[a-z]+|[a-z]+(?:-[a-z]+)+)$/.test(text) ||
+      text.includes('[role="')
+    )
+      return;
+    if (
       !/[a-z]{2}/i.test(text) ||
       text.includes("\n") ||
-      /https?:|^[/@#.]|^[A-Z0-9._-]+$|[<>]|(?:^|\s)(?:[a-z]+:|[-a-z]+-[a-z0-9]+)(?:\s|$)/.test(
+      /https?:|^[/@.]|^[A-Z0-9._-]+$|[<>]|^[a-z][\w.-]*@|^[-a-z0-9]+:[a-z]|(?:^|\s)(?:sm:|lg:|md:|bg-|text-|px-|py-|w-|h-|gap-|border-|min-|max-|items-|justify-|rounded-|font-|size-|grid-|flex-|data-\[)/.test(
         text,
       )
     )
@@ -91,7 +115,11 @@ for (const file of readdirSync("src", { recursive: true }).sort()) {
     if (
       !direct &&
       !text.includes(" ") &&
-      (!/^[A-Z][a-z]+[.?!…]?$/.test(text) || ts.isCallExpression(p))
+      (!/^[A-Z][a-z]+[.?!…]?$/.test(text) ||
+        (ts.isCallExpression(p) &&
+          !/rule|toast|Label|label|message|plural|format|copy|hint|title|description|column|heading|tip|error/i.test(
+            p.expression.getText(src),
+          )))
     )
       return;
     if (
@@ -102,7 +130,12 @@ for (const file of readdirSync("src", { recursive: true }).sort()) {
       )
     )
       return;
-    if (ts.isNewExpression(p)) return;
+    if (
+      ts.isNewExpression(p) ||
+      ts.isExpressionStatement(p) ||
+      /(?:^|\.)[a-z]+[A-Z]\w+$/.test(text)
+    )
+      return;
     if (!used.has(text)) used.set(text, []);
     used.get(text).push(file);
     if (!Object.hasOwn(dictionary, text)) return;

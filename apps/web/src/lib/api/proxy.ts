@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import type { ApiErrorEnvelope } from "@asobeast/shared";
+import { WEB_CHINESE } from "@asobeast/shared";
 import { FORWARDED_FOR_HEADER, trustedClientAddress } from "./client-address";
 import { localeHeader } from "./locale-header";
 import { RequestBodyTooLargeError, readBoundedBody } from "./request-body";
@@ -73,10 +74,19 @@ export function errorResponse(
   error: string,
   message: string,
 ): Response {
+  const chinese =
+    process.env.NEXT_PUBLIC_WEB_EDITION === WEB_CHINESE &&
+    !request.headers.get("authorization");
+  const translated = new Map([
+    [404, "找不到请求的资源。"],
+    [413, "提交的内容过大，请缩小后再试。"],
+    [502, "无法连接服务，请稍后再试。"],
+    [504, "服务响应超时，请稍后重试。"],
+  ]);
   const envelope: ApiErrorEnvelope = {
     statusCode,
     error,
-    message,
+    message: chinese ? (translated.get(statusCode) ?? message) : message,
     path: request.nextUrl.pathname,
     timestamp: new Date().toISOString(),
   };

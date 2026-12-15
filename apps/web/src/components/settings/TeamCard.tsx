@@ -1,5 +1,7 @@
 "use client";
 
+import { roleLabel } from "@/lib/format";
+
 import { useState } from "react";
 import type { FormEvent, MouseEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -214,7 +216,7 @@ function Invitations({
                 </span>
               </TableCell>
               <TableCell className="text-muted-foreground capitalize">
-                <span>{invite.role}</span>
+                <span>{roleLabel(invite.role)}</span>
               </TableCell>
               <TableCell className={`${DATE_COLUMN} text-muted-foreground`}>
                 <span>Expires </span>
@@ -349,7 +351,7 @@ export function TeamCard() {
                 </span>
               </TableCell>
               <TableCell className="capitalize">
-                <span>{member.role}</span>
+                <span>{roleLabel(member.role)}</span>
               </TableCell>
               <TableCell className={DATE_COLUMN}>
                 <LocalTime value={member.createdAt} form="date" />

@@ -147,7 +147,7 @@ function countParts(counts: MovementCounts): LedePart[] {
 
 function uncapturedLede(pages: readonly SummaryPage[], day: string | null) {
   const [{ chart, dates }] = pages;
-  const category = `${chart.genreName} in ${formatCountry(chart.country)}`;
+  const category = `${chart.genreName === "Overall" ? "Overall" : chart.genreName} in ${formatCountry(chart.country)}`;
   return [
     {
       text:

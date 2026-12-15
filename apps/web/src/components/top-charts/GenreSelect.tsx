@@ -45,7 +45,11 @@ export function GenreSelect({
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger aria-label="Category" className="w-[220px]">
-        <SelectValue>{chartGenreName(store, value) ?? value}</SelectValue>
+        <SelectValue>
+          {value === OVERALL_GENRE
+            ? "Overall"
+            : (chartGenreName(store, value) ?? value)}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={OVERALL_GENRE}>Overall</SelectItem>

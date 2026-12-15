@@ -20,6 +20,8 @@ x-ui: &ui
       max-size: "10m"
       max-file: "3"
 services:
+  api:
+    image: asobeast-api-local:zh-cn
   web-zh:
     <<: *ui
     image: asobeast-web-local:zh-cn

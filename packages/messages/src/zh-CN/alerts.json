@@ -1,0 +1,10 @@
+{
+  "rankFirst": "{app} 在“{keyword}”下首次上榜，排名第 {position}。",
+  "rankFirstInMarket": "{app} 在 {market} 的“{keyword}”下首次上榜，排名第 {position}。",
+  "unnamedApp": "某个应用",
+  "funnelNewMarket": "{store, select, GOOGLE_PLAY {{date}，{app} 在 {markets} 近 90 天首次出现，访客数为 {value}。} other {{date}，{app} 在 {markets} 近 90 天首次出现，展示 {value} 次。}}",
+  "funnelSpike": "{metric, select, browseImpressions {{date}，{app}的浏览展示次数达到平时的 {times} 倍。} browseVisitors {{date}，{app}的浏览访客数达到平时的 {times} 倍。} getTaps {{date}，{app}的“获取”点击次数达到平时的 {times} 倍。} other {{date}，{app}的获客量达到平时的 {times} 倍。}}",
+  "funnelSpikeInMarket": "{metric, select, browseImpressions {{date}，{app} 在 {market} 的浏览展示次数达到平时的 {times} 倍。} browseVisitors {{date}，{app} 在 {market} 的浏览访客数达到平时的 {times} 倍。} getTaps {{date}，{app} 在 {market} 的“获取”点击次数达到平时的 {times} 倍。} other {{date}，{app} 在 {market} 的获客量达到平时的 {times} 倍。}}",
+  "funnelSpikeFromNone": "{metric, select, browseImpressions {{date}，{app}的浏览展示次数从接近零增至 {value}。} browseVisitors {{date}，{app}的浏览访客数从接近零增至 {value}。} getTaps {{date}，{app}的“获取”点击次数从接近零增至 {value}。} other {{date}，{app}的获客量从接近零增至 {value}。}}",
+  "funnelSpikeFromNoneInMarket": "{metric, select, browseImpressions {{date}，{app} 在 {market} 的浏览展示次数从接近零增至 {value}。} browseVisitors {{date}，{app} 在 {market} 的浏览访客数从接近零增至 {value}。} getTaps {{date}，{app} 在 {market} 的“获取”点击次数从接近零增至 {value}。} other {{date}，{app} 在 {market} 的获客量从接近零增至 {value}。}}"
+}

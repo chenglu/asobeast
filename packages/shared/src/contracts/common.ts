@@ -46,6 +46,7 @@ export interface BillingConflictDetail {
 }
 
 export interface ApiErrorEnvelope {
+  authField?: 'email' | 'current' | 'password';
   statusCode: number;
   error: string;
   message: string;

@@ -1,4 +1,5 @@
 import {
+  WEB_CHINESE,
   type ClockFormat,
   CURRENCY_PATTERN,
   formatRankPosition,
@@ -8,6 +9,7 @@ import {
 import { tzOffset } from "@date-fns/tz";
 import { cachedIn } from "./bounded-cache";
 import { COUNTRY_NAMES } from "./country-names";
+import units from "../../translations/units.zh-CN.json";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
 const measureFormatter = new Intl.NumberFormat("en-US", {
@@ -24,18 +26,20 @@ const compactFormatter = new Intl.NumberFormat("en-US", {
   notation: "compact",
   maximumFractionDigits: 1,
 });
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
+const dateLocale =
+  process.env.NEXT_PUBLIC_WEB_EDITION === WEB_CHINESE ? WEB_CHINESE : "en-US";
+const dateFormatter = new Intl.DateTimeFormat(dateLocale, {
   timeZone: "UTC",
   year: "numeric",
   month: "short",
   day: "numeric",
 });
-const dayMonthFormatter = new Intl.DateTimeFormat("en-US", {
+const dayMonthFormatter = new Intl.DateTimeFormat(dateLocale, {
   timeZone: "UTC",
   month: "short",
   day: "numeric",
 });
-const monthFormatter = new Intl.DateTimeFormat("en-US", {
+const monthFormatter = new Intl.DateTimeFormat(dateLocale, {
   timeZone: "UTC",
   month: "long",
   year: "numeric",
@@ -91,7 +95,7 @@ const THOUSANDTHS_CURRENCIES = new Set([
   "OMR",
   "TND",
 ]);
-const relativeTimeFormatter = new Intl.RelativeTimeFormat("en-US", {
+const relativeTimeFormatter = new Intl.RelativeTimeFormat(dateLocale, {
   numeric: "auto",
 });
 const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -120,11 +124,20 @@ export function formatNumber(value: number): string {
   return numberFormatter.format(value);
 }
 
+const countUnits: ReadonlyMap<string, string> = new Map(Object.entries(units));
+
+export function roleLabel(value: string) {
+  if (dateLocale !== WEB_CHINESE) return value;
+  return value === "owner" ? "所有者" : value === "member" ? "成员" : value;
+}
+
 export function pluralize(
   count: number,
   singular: string,
   plural = `${singular}s`,
 ): string {
+  if (dateLocale === WEB_CHINESE)
+    return `${formatNumber(count)} ${countUnits.get(singular) ?? singular}`;
   return `${numberFormatter.format(count)} ${count === 1 ? singular : plural}`;
 }
 
@@ -133,6 +146,7 @@ export function formatPlanLimit(value: PlanLimit): string {
 }
 
 export function formatList(values: readonly string[]): string {
+  if (dateLocale === WEB_CHINESE) return values.join("、");
   if (values.length <= 2) return values.join(" and ");
   return `${values.slice(0, -1).join(", ")}, and ${values.at(-1)}`;
 }
@@ -269,6 +283,8 @@ function formatClock(instant: Date, clock: ClockFormat): string {
   if (clock === TWENTY_FOUR_HOUR) {
     return `${String(hours).padStart(2, "0")}:${minutes}`;
   }
+  if (dateLocale === WEB_CHINESE)
+    return `${hours < 12 ? "上午" : "下午"}${hours % 12 || 12}:${minutes}`;
   return `${hours % 12 || 12}:${minutes} ${hours < 12 ? "AM" : "PM"}`;
 }
 

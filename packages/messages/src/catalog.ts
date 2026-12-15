@@ -1,5 +1,7 @@
 import { pseudoMessages, WEB_CHINESE, type Locale } from "@asobeast/shared";
 import * as english from "./en";
+import alerts from "./zh-CN/alerts.json";
+import mail from "./zh-CN/mail.json";
 import type { MESSAGE_ARGUMENTS } from "./message-arguments";
 
 type Arguments = typeof MESSAGE_ARGUMENTS;
@@ -21,7 +23,7 @@ const ENGLISH: Catalog = { ...english };
 
 const CATALOGS: Record<Locale, Catalog> = {
   en: ENGLISH,
-  [WEB_CHINESE]: ENGLISH,
+  [WEB_CHINESE]: { alerts, mail },
   "en-XA": pseudoMessages(ENGLISH),
 };
 

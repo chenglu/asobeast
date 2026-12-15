@@ -1,4 +1,4 @@
-import { LOCALE_COOKIE, LOCALE_HEADER } from "@asobeast/shared";
+import { LOCALE_COOKIE, LOCALE_HEADER, WEB_CHINESE } from "@asobeast/shared";
 import { chosenLocale } from "@/i18n/interface-locale";
 import { readCookieValue } from "@/lib/cookie-value";
 
@@ -7,6 +7,9 @@ export function localeHeader(
   authorization: string | null,
 ): Record<string, string> {
   if (authorization) return {};
+  if (process.env.NEXT_PUBLIC_WEB_EDITION === WEB_CHINESE) {
+    return { [LOCALE_HEADER]: WEB_CHINESE };
+  }
   const locale = chosenLocale(
     readCookieValue(cookieHeader ?? "", LOCALE_COOKIE),
   );

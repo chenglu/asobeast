@@ -9,7 +9,7 @@ import { adminOverviewOptions } from "@/lib/queries";
 
 function instanceFacts(overview: AdminOverview): string {
   const workspaces = pluralize(overview.workspaces.total, "workspace");
-  const read = `read ${formatUtcClock(overview.generatedAt)}`;
+  const read = `Updated at ${formatUtcClock(overview.generatedAt)}`;
   const middle = overview.billing
     ? [
         `${formatNumber(countOf(overview.workspaces.byStage, "trialing"))} on trial`,

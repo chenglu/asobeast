@@ -1,5 +1,7 @@
 "use client";
 
+import { roleLabel } from "@/lib/format";
+
 import { createColumnHelper } from "@tanstack/react-table";
 import { CheckCircle2, CircleDashed } from "lucide-react";
 import type { AdminUser } from "@asobeast/shared";
@@ -77,7 +79,9 @@ export const userColumns = columnHelper.columns([
     sortDescFirst: false,
     meta: { label: "Role" },
     header: ({ column }) => <SortableHeader column={column} label="Role" />,
-    cell: ({ row }) => <span className="capitalize">{row.original.role}</span>,
+    cell: ({ row }) => (
+      <span className="capitalize">{roleLabel(row.original.role)}</span>
+    ),
   }),
   columnHelper.display({
     id: "confirmed",

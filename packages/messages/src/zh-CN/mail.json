@@ -1,0 +1,9 @@
+{
+  "verificationSubject": "验证你的 AsoBeast 邮箱",
+  "verificationHeading": "验证邮箱",
+  "verificationMessage": "请验证邮箱 {address}，完成账号设置。",
+  "verificationButton": "验证邮箱地址",
+  "verificationNotice": "链接有效期为 {hours, plural, other {{hours} 小时}}。如果你没有注册 AsoBeast 账号，忽略此邮件即可。",
+  "verificationFooter": "此邮箱被用于注册账号，因此收到了这封邮件。",
+  "verificationFooterAtHost": "此邮箱被用于在 {host} 注册账号，因此收到了这封邮件。"
+}

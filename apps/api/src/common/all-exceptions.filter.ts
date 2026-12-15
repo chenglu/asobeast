@@ -30,6 +30,7 @@ import {
 import type { AuthenticatedRequest } from '../auth/auth.types';
 import { QuotaExceededError } from '../auth/quota.errors';
 import { varyByLocale } from '../i18n/request-locale';
+import { localizeFailure } from '../i18n/response-copy';
 import { RedisUnavailableError } from '../redis/redis.errors';
 import { DatabaseUnavailableError } from '../health/health.errors';
 import { BillingConflictError } from '../billing/billing.errors';
@@ -120,7 +121,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
     if (resolved.rateLimit) {
       applyRateHeaders(response, headersForRefusal(resolved.rateLimit));
     }
-    response.status(resolved.statusCode).json({ ...health, ...envelope });
+    response
+      .status(resolved.statusCode)
+      .json({ ...health, ...localizeFailure(request, response, envelope) });
   }
 
   private resolve(exception: unknown): ResolvedError {
